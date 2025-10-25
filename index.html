@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Опрос — сайт</title>
+  <style>
+    :root{ --bg:#f4f4f4; --card:#fff; --accent:#0078d7; }
+    body{ margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--bg); color:#111; }
+    .wrap{ max-width:960px; margin:30px auto; padding:20px; }
+    .card{ background:var(--card); border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,0.08); padding:22px; }
+    h1{ margin:0 0 10px 0; }
+    .hidden{ display:none !important; }
+    label{ display:block; margin-top:12px; }
+    input[type="text"], input[type="email"], input[type="password"], textarea{ width:100%; padding:8px; margin-top:6px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box; }
+    .controls{ margin-top:18px; display:flex; gap:10px; }
+    button{ background:var(--accent); color:#fff; border:none; padding:10px 16px; border-radius:6px; cursor:pointer; }
+    button.secondary{ background:#777; }
+    .questions pre{ white-space:normal; margin:8px 0; color:#222; }
+    /* result background */
+  .result-wrap{ position:fixed; inset:0; width:100%; height:100vh; display:flex; align-items:center; justify-content:center; background-image: url('art-winni-anime-tokyo-ghoul.jpg'); background-size:cover; background-position:center; color:#fff; z-index:9999; }
+    .overlay{ background: rgba(0,0,0,0.45); padding:40px; border-radius:10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Registration section -->
+    <section id="regSection" class="card">
+      <h1>Регистрация</h1>
+      <form id="regForm">
+        <label for="name">Имя</label>
+        <input id="name" name="name" type="text" required>
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required>
+
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" required>
+
+        <div class="controls">
+          <button type="submit">Зарегистрироваться</button>
+          <button type="button" class="secondary" id="gotoSurveyBtn">Перейти к опросу</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Survey section -->
+    <section id="surveySection" class="card hidden" style="margin-top:20px;">
+      <h1>Социальный опрос</h1>
+      <form id="surveyForm">
+        <div class="questions">
+          <!-- Восстановлены близкие формулировки оригинального теста, с небольшой нейтрализацией проблемных фраз -->
+          <pre><label><input type="checkbox" name="q1"> Вы относите себя к нетрадиционной сексуальной ориентации? (по желанию)</label></pre>
+          <pre><label><input type="checkbox" name="q2"> Бывали ли вы физически наказаны в детстве?</label></pre>
+          <pre><label><input type="checkbox" name="q3"> Считаете ли вы, что испытываете неприязнь к женщинам?</label></pre>
+          <pre><label><input type="checkbox" name="q4"> Бывали ли у вас предубеждения по отношению к другим расам?</label></pre>
+          <pre><label><input type="checkbox" name="q5"> Наблюдали ли вы у себя когда-либо нежелательное сексуальное поведение (если да — обратитесь к специалисту)?</label></pre>
+          <pre><label><input type="checkbox" name="q6"> Бывали ли у вас склонности к сексуальному поведению с животными или мысленные фантазии об этом?</label></pre>
+          <pre><label><input type="checkbox" name="q7"> Есть ли у вас диагностированные психические расстройства?</label></pre>
+          <pre><label><input type="checkbox" name="q8"> Употребляли ли вы когда-либо запрещённые психоактивные вещества?</label></pre>
+        </div>
+        <div class="controls">
+          <button type="submit">Отправить ответы</button>
+          <button type="button" class="secondary" id="backToReg">Назад</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Result section with background image -->
+  <section id="resultSection" class="result-wrap hidden">
+    <div class="overlay">
+      <div style="max-width:720px; text-align:center;">
+        <h1 id="resultTitle">Спасибо за участие</h1>
+        <p id="resultGreeting">Ваш ответ сохранён.</p>
+        <div style="margin-top:18px;">
+          <button id="restartBtn">Пройти заново</button>
+          <button id="clearStorage" class="secondary">Очистить данные</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Утилиты для показа/скрытия секций
+    function showSection(id){
+      // Скрываем все секции
+      document.getElementById('regSection').classList.add('hidden');
+      document.getElementById('surveySection').classList.add('hidden');
+      // Если показываем результат — сделаем его full-screen и заблокируем прокрутку
+      if(id === 'resultSection'){
+        document.getElementById('resultSection').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        // В противном случае скрываем результат и восстанавливаем прокрутку
+        document.getElementById('resultSection').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+      // Показываем целевую секцию (если это не результат, он уже показан выше)
+      if(id !== 'resultSection') document.getElementById(id).classList.remove('hidden');
+    }
+
+    // Вся инициализация теперь внутри DOMContentLoaded для надёжности
+    document.addEventListener('DOMContentLoaded', function(){
+      // Регистрация
+      document.getElementById('regForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        if(!name || !email){ alert('Пожалуйста, заполните имя и email.'); return; }
+        try{ localStorage.setItem('user_name', name); localStorage.setItem('user_email', email); }catch(err){console.warn(err)}
+        // Показать опрос
+        showSection('surveySection');
+      });
+
+      // Кнопка перейти к опросу без регистрации
+      document.getElementById('gotoSurveyBtn').addEventListener('click', function(){ showSection('surveySection'); });
+
+      // Назад к регистрации
+      document.getElementById('backToReg').addEventListener('click', function(){ showSection('regSection'); });
+
+      // Обработка опроса
+      document.getElementById('surveyForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        try{
+          const form = e.target;
+          const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+          const answers = [];
+          checkboxes.forEach(function(cb, idx){
+            const label = cb.parentElement ? cb.parentElement.textContent.replace(/\s+/g,' ').trim() : 'Вопрос ' + (idx+1);
+            answers.push({ question: label, checked: cb.checked });
+          });
+          localStorage.setItem('survey_answers', JSON.stringify(answers));
+        }catch(err){ console.warn('save survey', err); }
+        // Показать страницу результата
+        // Подставляем имя в приветствие, если есть
+        const name = localStorage.getItem('user_name');
+        const greetingEl = document.getElementById('resultGreeting');
+        if(name) greetingEl.textContent = 'Привет, ' + name + '! Спасибо за участие.';
+        else greetingEl.textContent = 'Спасибо за участие.';
+        showSection('resultSection');
+      });
+
+      // Кнопка пройти заново
+      document.getElementById('restartBtn').addEventListener('click', function(){
+        // Очищаем некоторые поля и идем к форме регистрации
+        document.getElementById('regForm').reset();
+        document.getElementById('surveyForm').reset();
+        showSection('regSection');
+      });
+
+      // Очистка localStorage (только наши ключи)
+      document.getElementById('clearStorage').addEventListener('click', function(){
+        localStorage.removeItem('user_name');
+        localStorage.removeItem('user_email');
+        localStorage.removeItem('survey_answers');
+        alert('Данные очищены.');
+      });
+
+      // Инициализация: показать регистрацию при загрузке
+      document.getElementById('regSection').classList.remove('hidden');
+      document.getElementById('surveySection').classList.add('hidden');
+      document.getElementById('resultSection').classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
